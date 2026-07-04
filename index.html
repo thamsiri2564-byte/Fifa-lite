@@ -1,0 +1,196 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="description" content="FIFA Lite - A fast-paced 2D football game with team selection, AI opponents, and exciting match gameplay.">
+    <title>FIFA Lite — Football Game</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;500;600;700;800;900&family=Orbitron:wght@400;500;600;700;800;900&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="style.css">
+</head>
+<body>
+    <!-- ===== MAIN MENU ===== -->
+    <div id="screen-menu" class="screen active">
+        <div class="menu-bg"></div>
+        <div class="menu-content">
+            <div class="logo-container">
+                <div class="logo-icon">⚽</div>
+                <h1 class="logo-title">FIFA <span class="logo-highlight">LITE</span></h1>
+                <p class="logo-subtitle">THE BEAUTIFUL GAME</p>
+            </div>
+            <div class="menu-buttons">
+                <button id="btn-kick-off" class="btn btn-primary" onclick="ui.goToTeamSelect()">
+                    <span class="btn-icon">⚡</span> KICK OFF
+                </button>
+                <button id="btn-how-to-play" class="btn btn-secondary" onclick="ui.showHowToPlay()">
+                    <span class="btn-icon">📖</span> HOW TO PLAY
+                </button>
+            </div>
+            <div class="menu-footer">
+                <p>Built with HTML5 Canvas &bull; 2026 Edition</p>
+            </div>
+        </div>
+    </div>
+
+    <!-- ===== HOW TO PLAY ===== -->
+    <div id="screen-howtoplay" class="screen">
+        <div class="menu-bg"></div>
+        <div class="howtoplay-content">
+            <h2 class="section-title">HOW TO PLAY</h2>
+            <div class="controls-grid">
+                <div class="control-card">
+                    <div class="control-keys">← ↑ → ↓</div>
+                    <div class="control-label">Move Player</div>
+                </div>
+                <div class="control-card">
+                    <div class="control-keys">Z</div>
+                    <div class="control-label">Pass</div>
+                </div>
+                <div class="control-card">
+                    <div class="control-keys">X</div>
+                    <div class="control-label">Shoot</div>
+                </div>
+                <div class="control-card">
+                    <div class="control-keys">SPACE</div>
+                    <div class="control-label">Switch Player</div>
+                </div>
+                <div class="control-card">
+                    <div class="control-keys">C</div>
+                    <div class="control-label">Sprint</div>
+                </div>
+                <div class="control-card">
+                    <div class="control-keys">A</div>
+                    <div class="control-label">Tackle / Press</div>
+                </div>
+            </div>
+            <button id="btn-back-menu" class="btn btn-secondary" onclick="ui.goToMenu()">
+                <span class="btn-icon">◀</span> BACK
+            </button>
+        </div>
+    </div>
+
+    <!-- ===== TEAM SELECT ===== -->
+    <div id="screen-teamselect" class="screen">
+        <div class="menu-bg"></div>
+        <div class="teamselect-content">
+            <h2 class="section-title">CHOOSE YOUR TEAM</h2>
+            <div class="team-select-panels">
+                <div class="team-panel" id="panel-home">
+                    <h3 class="panel-label">HOME</h3>
+                    <div class="teams-grid" id="teams-home"></div>
+                </div>
+                <div class="vs-divider">
+                    <span>VS</span>
+                </div>
+                <div class="team-panel" id="panel-away">
+                    <h3 class="panel-label">AWAY</h3>
+                    <div class="teams-grid" id="teams-away"></div>
+                </div>
+            </div>
+            <div class="teamselect-actions">
+                <button id="btn-back-teamselect" class="btn btn-secondary" onclick="ui.goToMenu()">
+                    <span class="btn-icon">◀</span> BACK
+                </button>
+                <button id="btn-start-match" class="btn btn-primary btn-disabled" onclick="ui.startMatch()" disabled>
+                    <span class="btn-icon">⚽</span> START MATCH
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <!-- ===== MATCH SCREEN ===== -->
+    <div id="screen-match" class="screen">
+        <!-- HUD -->
+        <div id="match-hud">
+            <div class="hud-team hud-home">
+                <div class="hud-team-badge" id="hud-home-badge"></div>
+                <span class="hud-team-name" id="hud-home-name">HOME</span>
+            </div>
+            <div class="hud-center">
+                <div class="hud-score">
+                    <span id="hud-score-home">0</span>
+                    <span class="hud-score-sep">:</span>
+                    <span id="hud-score-away">0</span>
+                </div>
+                <div class="hud-time-container">
+                    <div class="hud-timer" id="hud-timer">00:00</div>
+                    <div class="hud-half" id="hud-half">1ST HALF</div>
+                </div>
+            </div>
+            <div class="hud-team hud-away">
+                <span class="hud-team-name" id="hud-away-name">AWAY</span>
+                <div class="hud-team-badge" id="hud-away-badge"></div>
+            </div>
+        </div>
+
+        <!-- Canvas -->
+        <canvas id="game-canvas"></canvas>
+
+        <!-- Match overlays -->
+        <div id="overlay-goal" class="match-overlay hidden">
+            <div class="goal-text">
+                <div class="goal-label">GOOOAL!</div>
+                <div class="goal-scorer" id="goal-scorer"></div>
+            </div>
+        </div>
+
+        <div id="overlay-halftime" class="match-overlay hidden">
+            <div class="halftime-content">
+                <h2>HALF TIME</h2>
+                <div class="halftime-score">
+                    <span id="ht-home-name">HOME</span>
+                    <span class="halftime-scoreline">
+                        <span id="ht-score-home">0</span> - <span id="ht-score-away">0</span>
+                    </span>
+                    <span id="ht-away-name">AWAY</span>
+                </div>
+                <button id="btn-second-half" class="btn btn-primary" onclick="game.startSecondHalf()">
+                    <span class="btn-icon">▶</span> 2ND HALF
+                </button>
+            </div>
+        </div>
+
+        <div id="overlay-fulltime" class="match-overlay hidden">
+            <div class="fulltime-content">
+                <h2>FULL TIME</h2>
+                <div class="fulltime-result" id="fulltime-result">DRAW</div>
+                <div class="halftime-score">
+                    <span id="ft-home-name">HOME</span>
+                    <span class="halftime-scoreline">
+                        <span id="ft-score-home">0</span> - <span id="ft-score-away">0</span>
+                    </span>
+                    <span id="ft-away-name">AWAY</span>
+                </div>
+                <div class="fulltime-actions">
+                    <button id="btn-rematch" class="btn btn-primary" onclick="ui.rematch()">
+                        <span class="btn-icon">🔄</span> REMATCH
+                    </button>
+                    <button id="btn-exit-match" class="btn btn-secondary" onclick="ui.goToMenu()">
+                        <span class="btn-icon">🏠</span> MAIN MENU
+                    </button>
+                </div>
+            </div>
+        </div>
+
+        <div id="overlay-kickoff" class="match-overlay hidden">
+            <div class="kickoff-text" id="kickoff-text">KICK OFF!</div>
+        </div>
+
+        <div id="overlay-pause" class="match-overlay hidden">
+            <div class="pause-content">
+                <h2>PAUSED</h2>
+                <button id="btn-resume" class="btn btn-primary" onclick="game.resume()">
+                    <span class="btn-icon">▶</span> RESUME
+                </button>
+                <button id="btn-quit" class="btn btn-secondary" onclick="ui.goToMenu()">
+                    <span class="btn-icon">🏠</span> QUIT MATCH
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <script src="game.js"></script>
+</body>
+</html>
